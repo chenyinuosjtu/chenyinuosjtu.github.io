@@ -126,7 +126,7 @@ function renderLibrary() {
     row.append(info, actions(item));
     return row;
   }));
-  if (!matches.length) byId("items").append(element("li", query ? "没有匹配的收藏。" : "还没有收藏。"));
+  if (!matches.length) byId("items").append(element("li", query ? "没有匹配的收藏。" : "还没有收藏。", "library-empty"));
 }
 
 function render() {
@@ -139,18 +139,23 @@ function render() {
   const cards = byId("daily");
   cards.replaceChildren(...selected.map((item) => {
     const card = element("article", "", "card");
-    const title = element("h3");
+    const title = element("h2");
     title.append(itemLink(item));
-    card.append(title, element("p", metadata(item), "meta"), actions(item, true));
+    card.append(element("p", metadata(item), "meta"), title, actions(item, true));
     return card;
   }));
   if (!selected.length) {
-    const empty = element("p", state.items.length ? "今天没有待推荐的收藏。" : "", "empty");
+    const empty = element("div", "", "empty");
+    empty.append(element("h2", state.items.length ? "今天没有待推荐的收藏" : "从第一批收藏开始"));
     if (!state.items.length) {
-      const link = element("a", "添加第一批收藏");
+      empty.append(element("p", "导入浏览器书签，或添加几条想回头看的链接。"));
+      const link = element("a", "添加第一批收藏", "primary");
       link.href = "#import";
-      link.addEventListener("click", () => { byId("import").open = true; });
-      empty.append(link, "，开始今日回读。");
+      link.addEventListener("click", () => {
+        byId("import").open = true;
+        byId("links").focus({ preventScroll: true });
+      });
+      empty.append(link);
     }
     cards.append(empty);
   }
