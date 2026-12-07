@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <title>收藏回读 · Chen Yinuo</title>
+  <link rel="stylesheet" href="reading.css">
+  <script type="module" src="reading.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a href="../">Chen Yinuo</a>
+    <a href="#library">我的收藏 <span id="count"></span></a>
+  </header>
+  <main>
+    <div class="hero">
+      <div>
+        <h1>收藏回读</h1>
+        <p>每天从你的收藏里挑出最多 3 条，留一点时间给想读的东西。</p>
+      </div>
+      <time id="date"></time>
+    </div>
+    <section aria-labelledby="today-heading">
+      <h2 id="today-heading">今日回读</h2>
+      <div id="daily" class="cards"></div>
+    </section>
+    <section id="library" aria-labelledby="library-heading">
+      <h2 id="library-heading">我的收藏</h2>
+      <details id="import">
+        <summary>添加收藏</summary>
+        <form id="paste-form">
+          <label for="links">粘贴链接，每行一条。也可以单独填写标题。</label>
+          <input id="title" aria-label="单条收藏的标题（选填）" placeholder="标题（添加单条链接时选填）">
+          <textarea id="links" rows="3" required placeholder="https://example.com/article"></textarea>
+          <button class="primary" type="submit">添加链接</button>
+        </form>
+        <label class="file-label" for="file">或导入浏览器导出的书签 HTML</label>
+        <input id="file" type="file" accept=".html,.htm,text/html">
+      </details>
+      <p id="status" role="status"></p>
+      <p class="privacy">收藏与阅读记录保存在当前浏览器。每天打开此页即可查看当天推荐。</p>
+      <label for="search" class="file-label">搜索收藏</label>
+      <input type="search" id="search" placeholder="搜索标题、网址或书签文件夹">
+      <ul id="items"></ul>
+    </section>
+  </main>
+</body>
+</html>

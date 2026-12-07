@@ -1,0 +1,216 @@
+const storageKey = "chenyinuo.saved-reading.v1";
+const byId = (id) => document.getElementById(id);
+const status = byId("status");
+let state;
+
+function localDate(date = new Date()) {
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part) => String(part).padStart(2, "0")).join("-");
+}
+
+function save(next) {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(next));
+    state = next;
+    return true;
+  } catch {
+    status.textContent = "保存失败。请检查浏览器的存储权限与剩余空间。";
+    return false;
+  }
+}
+
+function bookmark(rawUrl, title = "", folder = "") {
+  try {
+    const url = new URL(rawUrl.trim());
+    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) return null;
+    const path = url.pathname === "/" ? "" : url.pathname;
+    return { url: url.href, title: title.trim() || url.hostname + path, folder };
+  } catch {
+    return null;
+  }
+}
+
+function addBookmarks(entries) {
+  const urls = new Set(state.items.map((item) => item.url));
+  const added = [];
+  let invalid = 0;
+  let duplicates = 0;
+  for (const entry of entries) {
+    if (!entry) {
+      invalid++;
+    } else if (urls.has(entry.url)) {
+      duplicates++;
+    } else {
+      urls.add(entry.url);
+      added.push(entry);
+    }
+  }
+  if (added.length && !save({ ...state, items: [...state.items, ...added] })) return false;
+  render();
+  status.textContent = `已添加 ${added.length} 条，重复 ${duplicates} 条，无效 ${invalid} 条。`;
+  return added.length > 0;
+}
+
+function updateDaily(today) {
+  const daily = state.daily.date === today ? state.daily.urls : [];
+  if (state.daily.date === today && daily.length >= 3) return;
+  const existing = new Set(daily);
+  const eligible = state.items.filter((item) =>
+    !existing.has(item.url) && !item.read && (!item.snoozedUntil || item.snoozedUntil <= today));
+  eligible.sort((a, b) => (a.lastShown || "").localeCompare(b.lastShown || ""));
+  const picked = new Set(eligible.slice(0, 3 - daily.length).map((item) => item.url));
+  if (!picked.size && state.daily.date === today) return;
+  save({
+    daily: { date: today, urls: [...daily, ...picked] },
+    items: state.items.map((item) => picked.has(item.url) ? { ...item, lastShown: today } : item),
+  });
+}
+
+function element(tag, content, className) {
+  const node = document.createElement(tag);
+  if (content) node.textContent = content;
+  if (className) node.className = className;
+  return node;
+}
+
+function itemLink(item) {
+  const link = element("a", item.title);
+  link.href = item.url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  return link;
+}
+
+function updateItem(item, changes, message) {
+  if (!save({
+    ...state,
+    items: state.items.map((entry) => entry.url === item.url ? { ...entry, ...changes } : entry),
+  })) return;
+  status.textContent = message;
+  render();
+}
+
+function actions(item, daily = false) {
+  const container = element("div", "", "actions");
+  const read = element("button", item.read ? "标为未读" : "标为已读");
+  read.addEventListener("click", () => updateItem(item, { read: !item.read }, item.read ? "已标为未读。" : "已标为已读。"));
+  container.append(read);
+  if (daily && !item.read) {
+    const snoozed = Boolean(item.snoozedUntil && item.snoozedUntil > localDate());
+    const later = element("button", snoozed ? "取消延后" : "一周后再看");
+    later.setAttribute("aria-pressed", String(snoozed));
+    later.addEventListener("click", () => {
+      const next = new Date();
+      next.setDate(next.getDate() + 7);
+      updateItem(item, { snoozedUntil: snoozed ? null : localDate(next) }, snoozed ? "已取消延后。" : "此条将在一周后重新参与推荐。");
+    });
+    container.append(later);
+  }
+  return container;
+}
+
+function metadata(item) {
+  return [new URL(item.url).hostname, item.folder, item.read ? "已读" : null]
+    .filter(Boolean).join(" · ");
+}
+
+function renderLibrary() {
+  const query = byId("search").value.trim().toLowerCase();
+  const matches = state.items.filter((item) =>
+    [item.title, item.url, item.folder].some((value) => value.toLowerCase().includes(query)));
+  byId("count").textContent = String(state.items.length);
+  byId("items").replaceChildren(...matches.map((item) => {
+    const row = element("li");
+    const info = element("div");
+    info.append(itemLink(item), element("p", metadata(item), "meta"));
+    row.append(info, actions(item));
+    return row;
+  }));
+  if (!matches.length) byId("items").append(element("li", query ? "没有匹配的收藏。" : "还没有收藏。"));
+}
+
+function render() {
+  const today = localDate();
+  byId("date").dateTime = today;
+  byId("date").textContent = new Intl.DateTimeFormat("zh-CN", { dateStyle: "full" }).format(new Date());
+  updateDaily(today);
+  const itemsByUrl = new Map(state.items.map((item) => [item.url, item]));
+  const selected = state.daily.date === today ? state.daily.urls.map((url) => itemsByUrl.get(url)).filter(Boolean) : [];
+  const cards = byId("daily");
+  cards.replaceChildren(...selected.map((item) => {
+    const card = element("article", "", "card");
+    const title = element("h3");
+    title.append(itemLink(item));
+    card.append(title, element("p", metadata(item), "meta"), actions(item, true));
+    return card;
+  }));
+  if (!selected.length) {
+    const empty = element("p", state.items.length ? "今天没有待推荐的收藏。" : "", "empty");
+    if (!state.items.length) {
+      const link = element("a", "添加第一批收藏");
+      link.href = "#import";
+      link.addEventListener("click", () => { byId("import").open = true; });
+      empty.append(link, "，开始今日回读。");
+    }
+    cards.append(empty);
+  }
+  renderLibrary();
+}
+
+function folderPath(link) {
+  const folders = [];
+  for (let parent = link.parentElement; parent; parent = parent.parentElement) {
+    if (parent.tagName === "DL" && parent.previousElementSibling?.tagName === "H3") {
+      folders.unshift(parent.previousElementSibling.textContent.trim());
+    }
+  }
+  return folders.filter(Boolean).join(" / ");
+}
+
+function start() {
+  try {
+    state = JSON.parse(localStorage.getItem(storageKey)) ?? { items: [], daily: { date: "", urls: [] } };
+  } catch {
+    byId("import").hidden = true;
+    status.textContent = "无法读取当前浏览器里的收藏。请检查浏览器存储设置后刷新。";
+    return;
+  }
+  byId("paste-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const lines = byId("links").value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    const title = lines.length === 1 ? byId("title").value : "";
+    if (addBookmarks(lines.map((line) => bookmark(line, title)))) event.currentTarget.reset();
+  });
+  byId("file").addEventListener("change", async (event) => {
+    const input = event.currentTarget;
+    const file = input.files[0];
+    if (!file) return;
+    try {
+      const template = document.createElement("template");
+      template.innerHTML = await file.text();
+      const links = [...template.content.querySelectorAll("a[href]")];
+      if (!links.length) {
+        status.textContent = "文件里没有找到书签链接。请选择浏览器导出的书签 HTML。";
+        return;
+      }
+      addBookmarks(links.map((link) => bookmark(link.getAttribute("href"), link.textContent, folderPath(link))));
+    } catch {
+      status.textContent = "无法导入此文件，请检查文件后重试。";
+    } finally {
+      input.value = "";
+    }
+  });
+  byId("search").addEventListener("input", renderLibrary);
+  window.addEventListener("storage", (event) => {
+    if (event.key === storageKey) {
+      state = event.newValue ? JSON.parse(event.newValue) : { items: [], daily: { date: "", urls: [] } };
+      render();
+    }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && byId("date").dateTime !== localDate()) render();
+  });
+  render();
+}
+
+start();
