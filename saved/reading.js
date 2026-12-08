@@ -90,11 +90,58 @@ function updateItem(item, changes, message) {
   render();
 }
 
+async function attachCover(item, file) {
+  if (!file) return;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) {
+    status.textContent = "请选择 10 MB 以内的 JPG、PNG 或 WebP 图片。";
+    return;
+  }
+  try {
+    const source = await createImageBitmap(file);
+    const scale = Math.min(1, 480 / Math.max(source.width, source.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(source.width * scale));
+    canvas.height = Math.max(1, Math.round(source.height * scale));
+    const context = canvas.getContext("2d");
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(source, 0, 0, canvas.width, canvas.height);
+    source.close();
+    updateItem(item, { cover: canvas.toDataURL("image/jpeg", 0.8) }, "封面已保存在当前浏览器。");
+  } catch {
+    status.textContent = "无法读取这张图片，请换一张再试。";
+  }
+}
+
+function showCover(container, item) {
+  if (!item.cover?.startsWith("data:image/jpeg;base64,")) return;
+  const cover = element("img", "", "bookmark-cover");
+  cover.src = item.cover;
+  cover.alt = `${item.title}的封面`;
+  cover.loading = "lazy";
+  container.prepend(cover);
+  container.classList.add("with-cover");
+}
+
 function actions(item, daily = false) {
   const container = element("div", "", "actions");
   const read = element("button", item.read ? "标为未读" : "标为已读");
   read.addEventListener("click", () => updateItem(item, { read: !item.read }, item.read ? "已标为未读。" : "已标为已读。"));
   container.append(read);
+  if (!daily) {
+    const file = element("input");
+    file.type = "file";
+    file.accept = "image/jpeg,image/png,image/webp";
+    file.hidden = true;
+    const select = element("button", item.cover ? "更换封面" : "添加封面");
+    select.addEventListener("click", () => file.click());
+    file.addEventListener("change", () => {
+      const image = file.files[0];
+      file.value = "";
+      attachCover(item, image);
+    });
+    container.append(select, file);
+  }
   if (daily && !item.read) {
     const snoozed = Boolean(item.snoozedUntil && item.snoozedUntil > localDate());
     const later = element("button", snoozed ? "取消延后" : "一周后再看");
@@ -121,8 +168,11 @@ function renderLibrary() {
   byId("count").textContent = String(state.items.length);
   byId("items").replaceChildren(...matches.map((item) => {
     const row = element("li");
-    const info = element("div");
-    info.append(itemLink(item), element("p", metadata(item), "meta"));
+    const info = element("div", "", "bookmark-info");
+    const text = element("div");
+    text.append(itemLink(item), element("p", metadata(item), "meta"));
+    info.append(text);
+    showCover(info, item);
     row.append(info, actions(item));
     return row;
   }));
@@ -139,9 +189,12 @@ function render() {
   const cards = byId("daily");
   cards.replaceChildren(...selected.map((item) => {
     const card = element("article", "", "card");
+    const info = element("div");
     const title = element("h3");
     title.append(itemLink(item));
-    card.append(element("p", metadata(item), "meta"), title, actions(item, true));
+    info.append(element("p", metadata(item), "meta"), title, actions(item, true));
+    card.append(info);
+    showCover(card, item);
     return card;
   }));
   if (!selected.length) {

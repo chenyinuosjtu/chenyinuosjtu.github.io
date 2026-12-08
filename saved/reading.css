@@ -36,6 +36,10 @@ time, #count, .meta, .privacy, .library-empty, .file-panel p { color: var(--mute
 .empty-illustration { display: block; width: 100%; max-width: 22rem; height: auto; justify-self: end; }
 .card { padding-block: 1.05rem; border-bottom: 1px solid var(--line); }
 .card:last-child { border-bottom: 0; }
+.with-cover { display: flex; align-items: center; gap: .85rem; }
+.with-cover > div { min-width: 0; }
+.bookmark-cover { display: block; flex: none; width: 4.25rem; height: 5.4rem; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: .3rem; }
+.card .bookmark-cover { width: clamp(5rem, 13vw, 7rem); height: clamp(6.4rem, 16vw, 9rem); }
 .meta { margin: 0 0 .3rem; overflow-wrap: anywhere; }
 .actions { display: flex; gap: .4rem; flex-wrap: wrap; }
 .card .actions { margin-top: .65rem; }
