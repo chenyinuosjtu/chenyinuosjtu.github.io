@@ -1,6 +1,7 @@
 const storageKey = "chenyinuo.saved-reading.v1";
 const byId = (id) => document.getElementById(id);
 const status = byId("status");
+const noteDialog = byId("note-dialog");
 const cardSizes = new ResizeObserver((entries) => {
   for (const { target } of entries) {
     const gap = Number.parseFloat(getComputedStyle(target).marginBottom);
@@ -8,6 +9,7 @@ const cardSizes = new ResizeObserver((entries) => {
   }
 });
 let state;
+let noteTarget;
 
 function localDate(date = new Date()) {
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
@@ -91,9 +93,10 @@ function updateItem(item, changes, message) {
   if (!save({
     ...state,
     items: state.items.map((entry) => entry.url === item.url ? { ...entry, ...changes } : entry),
-  })) return;
+  })) return false;
   status.textContent = message;
   render();
+  return true;
 }
 
 async function attachCover(item, file) {
@@ -141,7 +144,17 @@ function actions(item, daily = false) {
   const container = element("div", "", "actions");
   const read = element("button", item.read ? "标为未读" : "标为已读");
   read.addEventListener("click", () => updateItem(item, { read: !item.read }, item.read ? "已标为未读。" : "已标为已读。"));
-  container.append(read);
+  const note = element("button", item.note ? "编辑备注" : "添加备注");
+  note.dataset.noteUrl = item.url;
+  note.addEventListener("click", () => {
+    noteTarget = { url: item.url, daily };
+    byId("note-bookmark").textContent = item.title;
+    byId("note-text").value = item.note ?? "";
+    byId("note-error").hidden = true;
+    noteDialog.showModal();
+    byId("note-text").focus();
+  });
+  container.append(read, note);
   if (!daily) {
     const file = element("input");
     file.type = "file";
@@ -180,7 +193,9 @@ function bookmarkCard(item, daily) {
   const info = element("div", "", "bookmark-info");
   const title = element("h3");
   title.append(itemLink(item));
-  info.append(title, element("p", metadata(item), "meta"), actions(item, daily));
+  info.append(title, element("p", metadata(item), "meta"));
+  if (item.note) info.append(element("p", item.note, "bookmark-note"));
+  info.append(actions(item, daily));
   card.append(bookmarkMedia(item), info);
   return card;
 }
@@ -196,7 +211,7 @@ function renderCards(container, items, daily) {
 function renderLibrary() {
   const query = byId("search").value.trim().toLowerCase();
   const matches = state.items.filter((item) =>
-    [item.title, item.url, item.folder].some((value) => value.toLowerCase().includes(query)));
+    [item.title, item.url, item.folder, item.note ?? ""].some((value) => value.toLowerCase().includes(query)));
   byId("count").textContent = String(state.items.length);
   renderCards(byId("items"), matches, false);
   if (!matches.length) byId("items").append(element("li", query ? "没有匹配的收藏。" : "还没有收藏。", "library-empty"));
@@ -281,6 +296,25 @@ function start() {
     }
   });
   byId("search").addEventListener("input", renderLibrary);
+  byId("note-cancel").addEventListener("click", () => noteDialog.close());
+  byId("note-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const item = state.items.find((entry) => entry.url === noteTarget.url);
+    const note = byId("note-text").value.trim();
+    if (item && updateItem(item, { note }, note ? "备注已保存。" : "备注已清空。")) {
+      noteDialog.close();
+      return;
+    }
+    const error = byId("note-error");
+    error.textContent = item ? "备注保存失败，请检查浏览器存储后重试。" : "当前收藏已不可用。";
+    error.hidden = false;
+  });
+  noteDialog.addEventListener("close", () => {
+    const list = byId(noteTarget.daily ? "daily" : "items");
+    const trigger = [...list.querySelectorAll("button[data-note-url]")]
+      .find((button) => button.dataset.noteUrl === noteTarget.url);
+    (trigger ?? byId("search")).focus({ preventScroll: true });
+  });
   window.addEventListener("storage", (event) => {
     if (event.key === storageKey) {
       state = event.newValue ? JSON.parse(event.newValue) : { items: [], daily: { date: "", urls: [] } };

@@ -81,6 +81,7 @@ time, #count, .meta, .privacy, .library-empty, .file-panel p { color: var(--mute
 }
 .bookmark-info { padding: clamp(.65rem, 2vw, .95rem); }
 .bookmark-info h3 { font-size: clamp(.96rem, 2.5vw, 1.12rem); }
+.bookmark-note { margin: .6rem 0 0; padding-inline-start: .6rem; border-inline-start: 2px solid var(--line); color: var(--muted); font-size: .875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .meta { margin: .35rem 0 0; overflow-wrap: anywhere; }
 .actions { display: flex; gap: .4rem; flex-wrap: wrap; }
 .bookmark-info .actions { margin-top: .6rem; }
@@ -117,6 +118,12 @@ textarea { resize: vertical; }
 #file { width: 100%; font-size: .875rem; }
 #status:empty { display: none; }
 #status { color: var(--accent); }
+#note-dialog { width: min(27rem, calc(100% - 2rem)); padding: 1.25rem; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: .8rem; }
+#note-dialog::backdrop { background: #121a16a6; }
+#note-bookmark, #note-error { margin: .35rem 0; overflow-wrap: anywhere; }
+#note-bookmark { color: var(--muted); }
+#note-error { color: var(--accent); }
+.note-actions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: end; }
 #items { list-style: none; padding: 0; }
 .library-empty { padding-block: .4rem; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
