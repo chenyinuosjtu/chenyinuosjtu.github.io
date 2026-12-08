@@ -1,6 +1,12 @@
 const storageKey = "chenyinuo.saved-reading.v1";
 const byId = (id) => document.getElementById(id);
 const status = byId("status");
+const cardSizes = new ResizeObserver((entries) => {
+  for (const { target } of entries) {
+    const gap = Number.parseFloat(getComputedStyle(target).marginBottom);
+    target.style.gridRowEnd = `span ${Math.ceil(target.getBoundingClientRect().height + gap)}`;
+  }
+});
 let state;
 
 function localDate(date = new Date()) {
@@ -73,8 +79,8 @@ function element(tag, content, className) {
   return node;
 }
 
-function itemLink(item) {
-  const link = element("a", item.title);
+function itemLink(item, label = item.title) {
+  const link = element("a", label);
   link.href = item.url;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
@@ -113,14 +119,22 @@ async function attachCover(item, file) {
   }
 }
 
-function showCover(container, item) {
-  if (!item.cover?.startsWith("data:image/jpeg;base64,")) return;
-  const cover = element("img", "", "bookmark-cover");
-  cover.src = item.cover;
-  cover.alt = `${item.title}的封面`;
-  cover.loading = "lazy";
-  container.prepend(cover);
-  container.classList.add("with-cover");
+function bookmarkMedia(item) {
+  const link = itemLink(item, "");
+  link.className = "bookmark-media";
+  link.tabIndex = -1;
+  link.setAttribute("aria-hidden", "true");
+  if (item.cover?.startsWith("data:image/jpeg;base64,")) {
+    const cover = element("img", "", "bookmark-cover");
+    cover.src = item.cover;
+    cover.alt = "";
+    cover.loading = "lazy";
+    link.append(cover);
+  } else {
+    link.classList.add("bookmark-placeholder");
+    link.append(element("span", new URL(item.url).hostname));
+  }
+  return link;
 }
 
 function actions(item, daily = false) {
@@ -161,21 +175,30 @@ function metadata(item) {
     .filter(Boolean).join(" · ");
 }
 
+function bookmarkCard(item, daily) {
+  const card = element(daily ? "article" : "li", "", "bookmark-card");
+  const info = element("div", "", "bookmark-info");
+  const title = element("h3");
+  title.append(itemLink(item));
+  info.append(title, element("p", metadata(item), "meta"), actions(item, daily));
+  card.append(bookmarkMedia(item), info);
+  return card;
+}
+
+function renderCards(container, items, daily) {
+  for (const card of container.children) cardSizes.unobserve(card);
+  const cards = items.map((item) => bookmarkCard(item, daily));
+  container.classList.toggle("has-cards", cards.length > 0);
+  container.replaceChildren(...cards);
+  for (const card of cards) cardSizes.observe(card);
+}
+
 function renderLibrary() {
   const query = byId("search").value.trim().toLowerCase();
   const matches = state.items.filter((item) =>
     [item.title, item.url, item.folder].some((value) => value.toLowerCase().includes(query)));
   byId("count").textContent = String(state.items.length);
-  byId("items").replaceChildren(...matches.map((item) => {
-    const row = element("li");
-    const info = element("div", "", "bookmark-info");
-    const text = element("div");
-    text.append(itemLink(item), element("p", metadata(item), "meta"));
-    info.append(text);
-    showCover(info, item);
-    row.append(info, actions(item));
-    return row;
-  }));
+  renderCards(byId("items"), matches, false);
   if (!matches.length) byId("items").append(element("li", query ? "没有匹配的收藏。" : "还没有收藏。", "library-empty"));
 }
 
@@ -187,16 +210,7 @@ function render() {
   const itemsByUrl = new Map(state.items.map((item) => [item.url, item]));
   const selected = state.daily.date === today ? state.daily.urls.map((url) => itemsByUrl.get(url)).filter(Boolean) : [];
   const cards = byId("daily");
-  cards.replaceChildren(...selected.map((item) => {
-    const card = element("article", "", "card");
-    const info = element("div");
-    const title = element("h3");
-    title.append(itemLink(item));
-    info.append(element("p", metadata(item), "meta"), title, actions(item, true));
-    card.append(info);
-    showCover(card, item);
-    return card;
-  }));
+  renderCards(cards, selected, true);
   if (!selected.length) {
     const empty = element("div", "", "empty");
     const copy = element("div", "", "empty-copy");
