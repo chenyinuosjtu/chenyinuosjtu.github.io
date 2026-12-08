@@ -15,58 +15,62 @@
       href="https://fonts.googleapis.com/css2?family=DM+Mono&family=DM+Serif+Display:ital@0;1&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=2" />
+    <link rel="stylesheet" href="styles.css?v=3" />
+    <script src="archive.js" defer></script>
   </head>
-  <body>
+  <body class="archive">
     <header class="site-header">
       <a class="site-name" href="/">Chen Yinuo</a>
       <nav aria-label="Main navigation">
         <a href="#writing">Writing</a>
         <a href="#about">About</a>
-        <a href="saved/">Saved</a>
+        <a href="saved/" hreflang="zh-CN">Saved</a>
         <button class="theme-toggle" type="button" aria-label="Switch to dark mode">Dark</button>
       </nav>
     </header>
 
     <main>
       <section class="intro" aria-labelledby="page-title">
-        <p class="eyebrow">Personal notes</p>
-        <h1 id="page-title">A place for articles, observations, and unfinished thoughts.</h1>
+        <h1 id="page-title">Notes</h1>
         <p class="lede">Writing helps me notice what I think. This is where I leave a record.</p>
       </section>
 
       <section class="writing" id="writing" aria-labelledby="writing-title">
-        <div class="section-heading">
-          <p class="eyebrow">Writing</p>
-          <h2 id="writing-title">Latest</h2>
+        <div class="archive-tools">
+          <h2 id="writing-title">Writing</h2>
+          <label for="archive-search">Search articles</label>
+          <input id="archive-search" type="search" placeholder="Title, summary, or topic" />
+          <div class="topics" role="group" aria-label="Filter by topic">
+            <button type="button" data-topic="" aria-pressed="true">All</button>
+            <button type="button" data-topic="creative-practice" aria-pressed="false">Creative practice</button>
+            <button type="button" data-topic="writing" aria-pressed="false">Writing</button>
+          </div>
         </div>
-        <article class="post">
+        <article class="post" data-topic="creative-practice">
           <p class="post-date">August 2026</p>
           <div>
             <h3><a href="posts/why-we-need-to-keep-creating.html">Why we need to keep creating</a></h3>
             <p>Artifacts make our learning reusable and our work visible.</p>
-            <a href="posts/why-we-need-to-keep-creating.html" aria-label="Read Why we need to keep creating">
-              <img class="post-image" src="images/coffee-at-kasama.jpg" alt="Two iced coffee drinks on a wooden table at Kasama Cafe" />
-            </a>
+            <p class="post-topic">Creative practice</p>
           </div>
-          <a class="arrow" href="posts/why-we-need-to-keep-creating.html" aria-label="Read Why we need to keep creating">↗</a>
         </article>
-        <article class="post">
+        <article class="post" data-topic="creative-practice">
           <p class="post-date">August 2026</p>
           <div>
             <h3><a href="posts/why-we-need-to-express-ourselves.html">Why we need to express ourselves</a></h3>
             <p>Expression makes it possible to be known, understood, and helped.</p>
+            <p class="post-topic">Creative practice</p>
           </div>
-          <a class="arrow" href="posts/why-we-need-to-express-ourselves.html" aria-label="Read Why we need to express ourselves">↗</a>
         </article>
-        <article class="post">
+        <article class="post" data-topic="writing">
           <p class="post-date">July 2026</p>
           <div>
             <h3><a href="posts/first-note.html">Why a public notebook?</a></h3>
             <p>On writing with more care, finding kindred minds, and making sense of my own thinking.</p>
+            <p class="post-topic">Writing</p>
           </div>
-          <a class="arrow" href="posts/first-note.html" aria-label="Read Why a public notebook?">↗</a>
         </article>
+        <p id="archive-status" role="status"></p>
       </section>
 
       <section class="about" id="about" aria-labelledby="about-title">

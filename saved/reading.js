@@ -139,24 +139,32 @@ function render() {
   const cards = byId("daily");
   cards.replaceChildren(...selected.map((item) => {
     const card = element("article", "", "card");
-    const title = element("h2");
+    const title = element("h3");
     title.append(itemLink(item));
     card.append(element("p", metadata(item), "meta"), title, actions(item, true));
     return card;
   }));
   if (!selected.length) {
     const empty = element("div", "", "empty");
-    empty.append(element("h2", state.items.length ? "今天没有待推荐的收藏" : "从第一批收藏开始"));
+    const copy = element("div", "", "empty-copy");
+    copy.append(element("h3", state.items.length ? "今天没有待推荐的收藏" : "从第一批收藏开始"));
     if (!state.items.length) {
-      empty.append(element("p", "导入浏览器书签，或添加几条想回头看的链接。"));
+      copy.append(element("p", "导入浏览器书签，或添加几条想回头看的链接。"));
       const link = element("a", "添加第一批收藏", "primary");
       link.href = "#import";
       link.addEventListener("click", () => {
         byId("import").open = true;
         byId("links").focus({ preventScroll: true });
       });
-      empty.append(link);
+      copy.append(link);
+      const illustration = element("img", "", "empty-illustration");
+      illustration.src = "../images/bookmark-doodle.png";
+      illustration.alt = "几个手绘小人合力把红色书签夹进摊开的笔记本。";
+      illustration.width = 840;
+      illustration.height = 560;
+      empty.append(illustration);
     }
+    empty.prepend(copy);
     cards.append(empty);
   }
   renderLibrary();

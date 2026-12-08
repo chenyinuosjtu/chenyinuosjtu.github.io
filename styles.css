@@ -79,6 +79,23 @@ h2 { font-size: 2.65rem; margin: 0; }
 .about h2 { margin-bottom: 18px; }
 .about > p:last-child { color: var(--muted); font-size: 16px; }
 footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; padding-block: 27px; }
+.archive { font: 1rem/1.65 system-ui, sans-serif; }
+.archive .intro { padding: clamp(3rem, 8vw, 6rem) 0 2.75rem; }
+.archive .lede { margin-top: .75rem; }
+.archive .writing { padding: 1.35rem 0 3rem; }
+.archive-tools { display: grid; grid-template-columns: 1fr auto; gap: .65rem 1rem; align-items: center; margin-bottom: 1rem; }
+.archive-tools h2 { font-size: 1.9rem; }
+.archive-tools label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#archive-search { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: .35rem; padding: .4rem .65rem; min-width: 0; width: min(100%, 16rem); }
+.topics { display: flex; flex-wrap: wrap; gap: .35rem .6rem; grid-column: 1 / -1; }
+.topics button { font: inherit; font-size: .875rem; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: .25rem; padding: .2rem .55rem; cursor: pointer; }
+.topics button:hover, .topics button[aria-pressed="true"] { color: var(--ink); border-color: currentColor; }
+.archive .post { grid-template-columns: 8rem minmax(0, 1fr); }
+.archive .post[hidden] { display: none; }
+.archive .post-date, .archive .post-topic { font-size: .875rem; }
+.archive .post-topic { margin-top: .55rem; }
+.archive .about { padding: 2rem 0 4rem; }
+.archive :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 @media (max-width: 600px) {
   .site-header, main, footer { padding-inline: 20px; }
   .site-header { gap: 12px; }
@@ -87,4 +104,6 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 11px
   .intro { padding: 105px 0 90px; }
   .post { gap: 9px; grid-template-columns: 1fr auto; }
   .post-date { grid-column: 1 / -1; }
+  .archive .post { grid-template-columns: 1fr; }
+  .archive-tools { grid-template-columns: 1fr; }
 }

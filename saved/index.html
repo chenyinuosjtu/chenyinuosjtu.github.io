@@ -6,29 +6,25 @@
   <meta name="color-scheme" content="light dark">
   <meta name="referrer" content="no-referrer">
   <title>收藏回读 · Chen Yinuo</title>
-  <link rel="stylesheet" href="reading.css?v=2">
-  <script type="module" src="reading.js?v=2"></script>
+  <link rel="stylesheet" href="reading.css?v=3">
+  <script defer src="reading.js?v=3"></script>
 </head>
 <body>
   <header class="masthead">
     <div class="top">
-      <a class="brand" href="#top"><span class="brand-icon" aria-hidden="true"></span>收藏回读</a>
+      <a class="brand" href="../" lang="en">Chen Yinuo</a>
       <nav aria-label="页面导航">
         <a href="#library">我的收藏</a>
-        <a href="../" lang="en">Chen Yinuo</a>
       </nav>
     </div>
   </header>
   <main id="top">
-    <div class="hero">
-      <div class="hero-content">
-        <time id="date"></time>
-        <h1>今日回读</h1>
-        <p>每天从你的收藏中选出最多 3 条。</p>
-      </div>
-      <div class="hero-art" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    </div>
-    <section aria-label="今日推荐" class="today">
+    <header class="reading-header">
+      <h1>收藏回读</h1>
+      <p>每天从你的收藏中选出最多 3 条。</p>
+    </header>
+    <section aria-labelledby="today-heading" class="today">
+      <div class="section-heading"><h2 id="today-heading">今日回读</h2><time id="date"></time></div>
       <div id="daily" class="cards"></div>
     </section>
     <section id="library" aria-labelledby="library-heading">
