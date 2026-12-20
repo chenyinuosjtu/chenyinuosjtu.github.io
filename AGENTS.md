@@ -25,3 +25,8 @@
 - Follow the quiet editorial color balance of [Anthropic's site](https://www.anthropic.com/): warm ivory paper and near-black ink in Light; warm charcoal and soft ivory in Dark. Use one restrained terracotta accent, with warmer neutral borders and surfaces; let the doodles provide the other colors. Do not copy logos, marks, or product branding.
 - Use \`palette.css\` for all page colors, including articles, the public reading list, and the bookmark tool. Keep both themes readable (at least 4.5:1 for normal text); use a neutral mat to keep dark ink artwork legible in both modes.
 - Default to the OS preference when no explicit choice exists, then keep the reader's Light/Dark choice across all pages and languages on the same origin. Keep the theme toggle accessible on every page and test both themes, navigation and reload.
+
+## Article comments
+
+- Add a public comments section at the end of each original article. Link both languages to the same GitHub Discussions thread, with links back to both versions. Do not create threads for private drafts, the bookmarks tool, or external reading picks by default.
+- Clarify that reading a thread is public and posting requires GitHub sign-in. Keep comment links usable without JavaScript, supported in both site themes, and easy to find on mobile. Do not install third-party comment apps or add tracking code without the owner's approval.

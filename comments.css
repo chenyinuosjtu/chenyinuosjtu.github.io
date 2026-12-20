@@ -1,0 +1,10 @@
+.article-comments {
+  border-top: 1px solid var(--line);
+  margin-top: var(--editorial-section);
+  padding-block: var(--editorial-block) 0;
+  scroll-margin-top: 1rem;
+  font: 1rem/1.65 system-ui, sans-serif;
+}
+.article-comments h2 { font-size: clamp(1.5rem, 3.2vw, 2rem); }
+.article-comments p { color: var(--muted); margin: .65rem 0 .9rem; max-width: 38rem; }
+.article-comments .comment-link { color: var(--accent); text-underline-offset: .22em; }
