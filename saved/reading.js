@@ -1,4 +1,6 @@
 const storageKey = "chenyinuo.saved-reading.v1";
+const isEnglish = document.documentElement.lang === "en";
+const tr = (zh, en) => isEnglish ? en : zh;
 const byId = (id) => document.getElementById(id);
 const status = byId("status");
 const noteDialog = byId("note-dialog");
@@ -22,7 +24,7 @@ function save(next) {
     state = next;
     return true;
   } catch {
-    status.textContent = "保存失败。请检查浏览器的存储权限与剩余空间。";
+    status.textContent = tr("保存失败。请检查浏览器的存储权限与剩余空间。", "Couldn’t save. Check your browser’s storage permissions and available space.");
     return false;
   }
 }
@@ -55,7 +57,7 @@ function addBookmarks(entries) {
   }
   if (added.length && !save({ ...state, items: [...state.items, ...added] })) return false;
   render();
-  status.textContent = `已添加 ${added.length} 条，重复 ${duplicates} 条，无效 ${invalid} 条。`;
+  status.textContent = tr(`已添加 ${added.length} 条，重复 ${duplicates} 条，无效 ${invalid} 条。`, `Added ${added.length}; ${duplicates} duplicates, ${invalid} invalid.`);
   return added.length > 0;
 }
 
@@ -102,7 +104,7 @@ function updateItem(item, changes, message) {
 async function attachCover(item, file) {
   if (!file) return;
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) {
-    status.textContent = "请选择 10 MB 以内的 JPG、PNG 或 WebP 图片。";
+    status.textContent = tr("请选择 10 MB 以内的 JPG、PNG 或 WebP 图片。", "Choose a JPG, PNG, or WebP image no larger than 10 MB.");
     return;
   }
   try {
@@ -116,9 +118,9 @@ async function attachCover(item, file) {
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(source, 0, 0, canvas.width, canvas.height);
     source.close();
-    updateItem(item, { cover: canvas.toDataURL("image/jpeg", 0.8) }, "封面已保存在当前浏览器。");
+    updateItem(item, { cover: canvas.toDataURL("image/jpeg", 0.8) }, tr("封面已保存在当前浏览器。", "Cover saved in this browser."));
   } catch {
-    status.textContent = "无法读取这张图片，请换一张再试。";
+    status.textContent = tr("无法读取这张图片，请换一张再试。", "Couldn’t open this image. Try a different one.");
   }
 }
 
@@ -142,9 +144,9 @@ function bookmarkMedia(item) {
 
 function actions(item, daily = false) {
   const container = element("div", "", "actions");
-  const read = element("button", item.read ? "标为未读" : "标为已读");
-  read.addEventListener("click", () => updateItem(item, { read: !item.read }, item.read ? "已标为未读。" : "已标为已读。"));
-  const note = element("button", item.note ? "编辑备注" : "添加备注");
+  const read = element("button", item.read ? tr("标为未读", "Mark as unread") : tr("标为已读", "Mark as read"));
+  read.addEventListener("click", () => updateItem(item, { read: !item.read }, item.read ? tr("已标为未读。", "Marked as unread.") : tr("已标为已读。", "Marked as read.")));
+  const note = element("button", item.note ? tr("编辑备注", "Edit note") : tr("添加备注", "Add note"));
   note.dataset.noteUrl = item.url;
   note.addEventListener("click", () => {
     noteTarget = { url: item.url, daily };
@@ -160,7 +162,7 @@ function actions(item, daily = false) {
     file.type = "file";
     file.accept = "image/jpeg,image/png,image/webp";
     file.hidden = true;
-    const select = element("button", item.cover ? "更换封面" : "添加封面");
+    const select = element("button", item.cover ? tr("更换封面", "Change cover") : tr("添加封面", "Add cover"));
     select.addEventListener("click", () => file.click());
     file.addEventListener("change", () => {
       const image = file.files[0];
@@ -171,12 +173,12 @@ function actions(item, daily = false) {
   }
   if (daily && !item.read) {
     const snoozed = Boolean(item.snoozedUntil && item.snoozedUntil > localDate());
-    const later = element("button", snoozed ? "取消延后" : "一周后再看");
+    const later = element("button", snoozed ? tr("取消延后", "Undo snooze") : tr("一周后再看", "Snooze for a week"));
     later.setAttribute("aria-pressed", String(snoozed));
     later.addEventListener("click", () => {
       const next = new Date();
       next.setDate(next.getDate() + 7);
-      updateItem(item, { snoozedUntil: snoozed ? null : localDate(next) }, snoozed ? "已取消延后。" : "此条将在一周后重新参与推荐。");
+      updateItem(item, { snoozedUntil: snoozed ? null : localDate(next) }, snoozed ? tr("已取消延后。", "Snooze undone.") : tr("此条将在一周后重新参与推荐。", "This bookmark can appear again in a week."));
     });
     container.append(later);
   }
@@ -184,7 +186,7 @@ function actions(item, daily = false) {
 }
 
 function metadata(item) {
-  return [new URL(item.url).hostname, item.folder, item.read ? "已读" : null]
+  return [new URL(item.url).hostname, item.folder, item.read ? tr("已读", "Read") : null]
     .filter(Boolean).join(" · ");
 }
 
@@ -214,13 +216,13 @@ function renderLibrary() {
     [item.title, item.url, item.folder, item.note ?? ""].some((value) => value.toLowerCase().includes(query)));
   byId("count").textContent = String(state.items.length);
   renderCards(byId("items"), matches, false);
-  if (!matches.length) byId("items").append(element("li", query ? "没有匹配的收藏。" : "还没有收藏。", "library-empty"));
+  if (!matches.length) byId("items").append(element("li", query ? tr("没有匹配的收藏。", "No matching bookmarks.") : tr("还没有收藏。", "No bookmarks yet."), "library-empty"));
 }
 
 function render() {
   const today = localDate();
   byId("date").dateTime = today;
-  byId("date").textContent = new Intl.DateTimeFormat("zh-CN", { dateStyle: "full" }).format(new Date());
+  byId("date").textContent = new Intl.DateTimeFormat(isEnglish ? "en-US" : "zh-CN", { dateStyle: "full" }).format(new Date());
   updateDaily(today);
   const itemsByUrl = new Map(state.items.map((item) => [item.url, item]));
   const selected = state.daily.date === today ? state.daily.urls.map((url) => itemsByUrl.get(url)).filter(Boolean) : [];
@@ -229,10 +231,10 @@ function render() {
   if (!selected.length) {
     const empty = element("div", "", "empty");
     const copy = element("div", "", "empty-copy");
-    copy.append(element("h3", state.items.length ? "今天没有待推荐的收藏" : "从第一批收藏开始"));
+    copy.append(element("h3", state.items.length ? tr("今天没有待推荐的收藏", "Nothing to reread today") : tr("从第一批收藏开始", "Start with a few bookmarks")));
     if (!state.items.length) {
-      copy.append(element("p", "导入浏览器书签，或添加几条想回头看的链接。"));
-      const link = element("a", "添加第一批收藏", "primary");
+      copy.append(element("p", tr("导入浏览器书签，或添加几条想回头看的链接。", "Import your browser bookmarks or add a few links you’d like to revisit.")));
+      const link = element("a", tr("添加第一批收藏", "Add your first bookmarks"), "primary");
       link.href = "#import";
       link.addEventListener("click", () => {
         byId("import").open = true;
@@ -240,8 +242,8 @@ function render() {
       });
       copy.append(link);
       const illustration = element("img", "", "empty-illustration");
-      illustration.src = "../images/bookmark-doodle.png";
-      illustration.alt = "几个手绘小人合力把红色书签夹进摊开的笔记本。";
+      illustration.src = "/images/bookmark-doodle.png";
+      illustration.alt = tr("几个手绘小人合力把红色书签夹进摊开的笔记本。", "Tiny doodle figures tuck a red ribbon into an open notebook.");
       illustration.width = 840;
       illustration.height = 560;
       empty.append(illustration);
@@ -267,7 +269,7 @@ function start() {
     state = JSON.parse(localStorage.getItem(storageKey)) ?? { items: [], daily: { date: "", urls: [] } };
   } catch {
     byId("import").hidden = true;
-    status.textContent = "无法读取当前浏览器里的收藏。请检查浏览器存储设置后刷新。";
+    status.textContent = tr("无法读取当前浏览器里的收藏。请检查浏览器存储设置后刷新。", "Couldn’t read bookmarks in this browser. Check your storage settings and refresh.");
     return;
   }
   byId("paste-form").addEventListener("submit", (event) => {
@@ -285,12 +287,12 @@ function start() {
       template.innerHTML = await file.text();
       const links = [...template.content.querySelectorAll("a[href]")];
       if (!links.length) {
-        status.textContent = "文件里没有找到书签链接。请选择浏览器导出的书签 HTML。";
+        status.textContent = tr("文件里没有找到书签链接。请选择浏览器导出的书签 HTML。", "No links found. Choose a bookmark HTML file exported by your browser.");
         return;
       }
       addBookmarks(links.map((link) => bookmark(link.getAttribute("href"), link.textContent, folderPath(link))));
     } catch {
-      status.textContent = "无法导入此文件，请检查文件后重试。";
+      status.textContent = tr("无法导入此文件，请检查文件后重试。", "Couldn’t import this file. Check it and try again.");
     } finally {
       input.value = "";
     }
@@ -301,12 +303,12 @@ function start() {
     event.preventDefault();
     const item = state.items.find((entry) => entry.url === noteTarget.url);
     const note = byId("note-text").value.trim();
-    if (item && updateItem(item, { note }, note ? "备注已保存。" : "备注已清空。")) {
+    if (item && updateItem(item, { note }, note ? tr("备注已保存。", "Note saved.") : tr("备注已清空。", "Note cleared."))) {
       noteDialog.close();
       return;
     }
     const error = byId("note-error");
-    error.textContent = item ? "备注保存失败，请检查浏览器存储后重试。" : "当前收藏已不可用。";
+    error.textContent = item ? tr("备注保存失败，请检查浏览器存储后重试。", "Couldn’t save the note. Check your browser storage and try again.") : tr("当前收藏已不可用。", "This bookmark is no longer available.");
     error.hidden = false;
   });
   noteDialog.addEventListener("close", () => {

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <title>Saved Reading · Chen Yinuo</title>
+  <link rel="stylesheet" href="/saved/reading.css?v=8">
+  <script defer src="/saved/reading.js?v=7"></script>
+  <link rel="canonical" href="https://chenyinuosjtu.github.io/en/saved/">
+  <link rel="alternate" hreflang="en" href="https://chenyinuosjtu.github.io/en/saved/">
+  <link rel="alternate" hreflang="zh-CN" href="https://chenyinuosjtu.github.io/saved/">
+</head>
+<body>
+  <header class="masthead">
+    <div class="top">
+      <a class="brand" href="/" lang="en">Chen Yinuo</a>
+      <nav aria-label="Page navigation">
+        <a href="#today">Today’s rereads</a>
+        <a href="#library">My bookmarks</a>
+        <a class="language-switch" href="/saved/#today" lang="zh-CN" hreflang="zh-CN">中文</a>
+      </nav>
+    </div>
+  </header>
+  <main id="top">
+    <header class="reading-header">
+      <h1>Saved Reading</h1>
+      <p>Revisit up to three of your saved links each day.</p>
+    </header>
+    <section id="today" aria-labelledby="today-heading" class="today">
+      <div class="section-heading"><h2 id="today-heading">Today’s rereads</h2><time id="date"></time></div>
+      <article id="public-recommendation" class="bookmark-card public-recommendation-card" aria-labelledby="public-recommendation-title">
+        <div class="bookmark-info">
+          <p class="meta">Public recommendation · Paul Graham</p>
+          <h3 id="public-recommendation-title"><a lang="en" href="https://paulgraham.com/greatwork.html">How to Do Great Work</a></h3>
+          <p class="bookmark-note">Instead of waiting to figure out what suits you, start a small project you’re curious about. Making something is often how you find the questions worth pursuing.</p>
+        </div>
+        <img class="recommendation-doodle" src="/images/how-to-do-great-work-doodle.png" width="900" height="515" alt="Two doodle figures push a green pencil to make the first mark on paper." decoding="async">
+      </article>
+      <div id="daily" class="cards"></div>
+    </section>
+    <section id="library" aria-labelledby="library-heading">
+      <div class="library-header">
+        <h2 id="library-heading">My bookmarks <span id="count"></span></h2>
+        <input type="search" id="search" aria-label="Search bookmarks" placeholder="Search bookmarks and notes">
+      </div>
+      <details id="import">
+        <summary><span class="add-icon" aria-hidden="true"></span>Add bookmarks</summary>
+        <div class="import-panel">
+          <form id="paste-form">
+            <label for="links">Paste one link per line</label>
+            <textarea id="links" rows="3" required placeholder="https://example.com/article"></textarea>
+            <input id="title" aria-label="Title for a single link (optional)" placeholder="Title for a single link (optional)">
+            <button class="primary" type="submit">Add links</button>
+          </form>
+          <div class="file-panel">
+            <label class="file-label" for="file">Import bookmarks</label>
+            <p>Choose an HTML file exported by your browser.</p>
+            <input id="file" type="file" accept=".html,.htm,text/html">
+          </div>
+        </div>
+      </details>
+      <p id="status" role="status"></p>
+      <ul id="items"></ul>
+      <p class="privacy">Bookmarks and reading history stay in this browser.</p>
+    </section>
+  </main>
+  <dialog id="note-dialog" aria-labelledby="note-heading">
+    <h2 id="note-heading">Bookmark note</h2>
+    <p id="note-bookmark"></p>
+    <form id="note-form">
+      <label for="note-text">Note</label>
+      <textarea id="note-text" rows="5" placeholder="Why is this link worth saving?"></textarea>
+      <p id="note-error" role="alert" hidden></p>
+      <div class="note-actions">
+        <button id="note-cancel" type="button">Cancel</button>
+        <button class="primary" type="submit">Save note</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

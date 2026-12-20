@@ -15,7 +15,7 @@ function filterPosts() {
     post.hidden = !(matchesTopic && words.every((word) => text.includes(word)));
     if (!post.hidden) visible++;
   }
-  status.textContent = visible ? "" : "No articles match. Try a different search or topic.";
+  status.textContent = visible ? "" : (document.documentElement.lang === "zh-CN" ? "没有匹配的文章，试试其他关键词或主题。" : "No articles match. Try a different search or topic.");
 }
 
 search.addEventListener("input", filterPosts);

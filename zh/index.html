@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="记录文章和想法的个人网站。"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <title>随笔 · Chen Yinuo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono&family=DM+Serif+Display:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css?v=4" />
+    <script src="/archive.js?v=2" defer></script>
+    <link rel="canonical" href="https://chenyinuosjtu.github.io/zh/">
+  <link rel="alternate" hreflang="en" href="https://chenyinuosjtu.github.io/">
+  <link rel="alternate" hreflang="zh-CN" href="https://chenyinuosjtu.github.io/zh/">
+</head>
+  <body class="archive">
+    <header class="site-header">
+      <a class="site-name" href="/zh/">Chen Yinuo</a>
+      <nav aria-label="主导航">
+        <a href="#writing">写作</a>
+        <a href="#about">关于</a>
+        <a href="/saved/">收藏</a>
+        <a class="language-switch" href="/" lang="en" hreflang="en">English</a>
+        <button class="theme-toggle" type="button" aria-label="切换到深色模式">深色</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title">随笔</h1>
+        <p class="lede">写作让我看见自己在想什么。这里是我留下记录的地方。</p>
+      </section>
+
+      <section class="writing" id="writing" aria-labelledby="writing-title">
+        <div class="archive-tools">
+          <h2 id="writing-title">写作</h2>
+          <label for="archive-search">搜索文章</label>
+          <input id="archive-search" type="search" placeholder="标题、摘要或主题" />
+          <div class="topics" role="group" aria-label="按主题筛选">
+            <button type="button" data-topic="" aria-pressed="true">全部</button>
+            <button type="button" data-topic="creative-practice" aria-pressed="false">创作实践</button>
+            <button type="button" data-topic="writing" aria-pressed="false">写作</button>
+          </div>
+        </div>
+        <article class="post" data-topic="creative-practice">
+          <p class="post-date">2026 年 8 月</p>
+          <div>
+            <h3><a href="/zh/posts/why-we-need-to-keep-creating.html">为什么我们要持续创造</a></h3>
+            <p>作品让学到的东西可以复用，也让工作被看见。</p>
+            <p class="post-topic">创作实践</p>
+          </div>
+        </article>
+        <article class="post" data-topic="creative-practice">
+          <p class="post-date">2026 年 8 月</p>
+          <div>
+            <h3><a href="/zh/posts/why-we-need-to-express-ourselves.html">为什么我们需要表达自己</a></h3>
+            <p>表达让别人有机会认识你、理解你，也帮助你。</p>
+            <p class="post-topic">创作实践</p>
+          </div>
+        </article>
+        <article class="post" data-topic="writing">
+          <p class="post-date">2026 年 7 月</p>
+          <div>
+            <h3><a href="/zh/posts/first-note.html">为什么写一本公开笔记？</a></h3>
+            <p>关于认真地写、找到想法相近的人，以及理清自己的思路。</p>
+            <p class="post-topic">写作</p>
+          </div>
+        </article>
+        <p id="archive-status" role="status"></p>
+      </section>
+
+      <section class="about" id="about" aria-labelledby="about-title">
+        <p class="eyebrow">关于</p>
+        <h2 id="about-title">你好。</h2>
+        <p>这是 Chen Yinuo 在互联网上的一小块地方。它刻意保持小一点，等一个个想法把它慢慢填起来。</p>
+      </section>
+    </main>
+
+    <footer>© 2026 Chen Yinuo</footer>
+    <script src="/theme.js?v=3"></script>
+  </body>
+</html>

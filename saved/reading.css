@@ -153,3 +153,6 @@ textarea { resize: vertical; }
   .public-recommendation-card { grid-template-columns: 1fr; }
   .recommendation-doodle { max-height: 11rem; }
 }
+
+.top nav { flex-wrap: wrap; justify-content: flex-end; }
+.language-switch { white-space: nowrap; }

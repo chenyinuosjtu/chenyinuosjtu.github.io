@@ -107,3 +107,17 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 11px
   .archive .post { grid-template-columns: 1fr; }
   .archive-tools { grid-template-columns: 1fr; }
 }
+
+
+/* Language links and article controls */
+.language-switch { white-space: nowrap; }
+.site-header .language-switch, .article-controls .language-switch {
+  color: var(--muted); font-size: .78rem; text-decoration: none;
+}
+.language-switch:hover { text-decoration: underline; }
+.article-controls { float: right; display: inline-flex; align-items: center; gap: .8rem; }
+.article-controls .article-toggle { float: none; margin: 0; }
+html[lang="zh-CN"] body { font-family: system-ui, sans-serif; }
+html[lang="zh-CN"] h1, html[lang="zh-CN"] h2, html[lang="zh-CN"] h3,
+html[lang="zh-CN"] .article .body { font-family: "Songti SC", "Noto Serif CJK SC", serif; }
+html[lang="zh-CN"] .article .body { line-height: 1.9; }
