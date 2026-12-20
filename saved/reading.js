@@ -4,12 +4,6 @@ const tr = (zh, en) => isEnglish ? en : zh;
 const byId = (id) => document.getElementById(id);
 const status = byId("status");
 const noteDialog = byId("note-dialog");
-const cardSizes = new ResizeObserver((entries) => {
-  for (const { target } of entries) {
-    const gap = Number.parseFloat(getComputedStyle(target).marginBottom);
-    target.style.gridRowEnd = `span ${Math.ceil(target.getBoundingClientRect().height + gap)}`;
-  }
-});
 let state;
 let noteTarget;
 
@@ -118,10 +112,22 @@ async function attachCover(item, file) {
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(source, 0, 0, canvas.width, canvas.height);
     source.close();
-    updateItem(item, { cover: canvas.toDataURL("image/jpeg", 0.8) }, tr("封面已保存在当前浏览器。", "Cover saved in this browser."));
+    updateItem(item, { cover: canvas.toDataURL("image/jpeg", 0.8), ...(editorialCoverFor(item) ? { coverChosenAfterEditorial: true } : {}) }, tr("封面已保存在当前浏览器。", "Cover saved in this browser."));
   } catch {
     status.textContent = tr("无法读取这张图片，请换一张再试。", "Couldn’t open this image. Try a different one.");
   }
+}
+
+function editorialCoverFor(item) {
+  const { hostname, pathname } = new URL(item.url);
+  return (hostname === "mizore.blog" || hostname === "www.mizore.blog") && pathname === "/"
+    ? "/images/mizore-doodle.png"
+    : null;
+}
+
+function displayCover(item) {
+  const userCover = item.cover?.startsWith("data:image/jpeg;base64,") ? item.cover : null;
+  return (item.coverChosenAfterEditorial && userCover) || editorialCoverFor(item) || userCover;
 }
 
 function bookmarkMedia(item) {
@@ -129,9 +135,11 @@ function bookmarkMedia(item) {
   link.className = "bookmark-media";
   link.tabIndex = -1;
   link.setAttribute("aria-hidden", "true");
-  if (item.cover?.startsWith("data:image/jpeg;base64,")) {
+  const coverUrl = displayCover(item);
+  if (coverUrl) {
     const cover = element("img", "", "bookmark-cover");
-    cover.src = item.cover;
+    cover.src = coverUrl;
+    if (coverUrl === editorialCoverFor(item)) cover.classList.add("editorial-cover");
     cover.alt = "";
     cover.loading = "lazy";
     link.append(cover);
@@ -162,7 +170,7 @@ function actions(item, daily = false) {
     file.type = "file";
     file.accept = "image/jpeg,image/png,image/webp";
     file.hidden = true;
-    const select = element("button", item.cover ? tr("更换封面", "Change cover") : tr("添加封面", "Add cover"));
+    const select = element("button", displayCover(item) ? tr("更换封面", "Change cover") : tr("添加封面", "Add cover"));
     select.addEventListener("click", () => file.click());
     file.addEventListener("change", () => {
       const image = file.files[0];
@@ -203,11 +211,9 @@ function bookmarkCard(item, daily) {
 }
 
 function renderCards(container, items, daily) {
-  for (const card of container.children) cardSizes.unobserve(card);
   const cards = items.map((item) => bookmarkCard(item, daily));
   container.classList.toggle("has-cards", cards.length > 0);
   container.replaceChildren(...cards);
-  for (const card of cards) cardSizes.observe(card);
 }
 
 function renderLibrary() {

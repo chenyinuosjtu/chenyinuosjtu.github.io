@@ -4,3 +4,12 @@
 - Keep public recommendations separate from browser-local bookmarks and reading history. Do not change the saved-reading storage schema for a public card or illustration.
 - Maintain both languages for visitor-facing pages and interface text. Keep established URLs valid and each page's language link pointed at the equivalent page. English writing lives at `/` and `/posts/`; Chinese writing at `/zh/` and `/zh/posts/`; Saved Reading at `/saved/` (Chinese) and `/en/saved/` (English).
 - Preserve visitor-entered titles, notes and bookmarks as entered. Both Saved Reading locales share the existing same-origin storage key.
+
+## Editorial layout and publishing
+
+- Take layout cues from [Anthropic's editorial/news pages](https://www.anthropic.com/news): align masthead, headings and content to one reading grid; keep whitespace between sections larger than spacing within a section. Keep the site's own colors, type and artwork; do not copy Anthropic branding.
+- Use the fluid rails and spacing tokens in `editorial.css` for both languages. Keep a narrower measure for article prose. On phones use one column for reading cards, keep headers and links readable, and check for horizontal overflow and oversized empty gaps.
+- Use the no-text doodle look for covers and editorial illustrations: one recognizable photographic object, one simple action by tiny rough black-line figures, restrained color and room around the subject. Avoid unrelated stock-image styles, text baked into images, or brand marks. For 雨夹雪 (mizore.blog), use the site’s matching umbrella doodle rather than the unrelated cover. See [the illustration standard](docs/illustration-standard.md).
+- Keep public recommendations visually distinct from personal bookmarks; publishing a recommendation means the original link, attribution and a short original note, not reposting the full article. Do not turn personal bookmarks into public entries. Keep the existing browser-local collection, notes and reading state shared across languages.
+- When changing visible copy or interaction, keep the Chinese and English routes in parity, preserve old URLs and in-page anchors, and keep the language switch pointed at the corresponding page. Before publishing, check desktop and phone widths and verify affected pages on GitHub Pages.
+
