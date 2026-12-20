@@ -5,40 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="referrer" content="no-referrer">
-  <title>Saved Reading · Chen Yinuo</title>
+  <title>Bookmark Rereader · Chen Yinuo</title>
   <link rel="stylesheet" href="/saved/reading.css?v=8">
-  <script defer src="/saved/reading.js?v=8"></script>
+  <script>
+    if (location.hash === "#public-recommendation") location.replace("/en/reading/#public-recommendation");
+  </script>
+  <script defer src="/saved/reading.js?v=9"></script>
   <link rel="canonical" href="https://chenyinuosjtu.github.io/en/saved/">
   <link rel="alternate" hreflang="en" href="https://chenyinuosjtu.github.io/en/saved/">
   <link rel="alternate" hreflang="zh-CN" href="https://chenyinuosjtu.github.io/saved/">
-  <link rel="stylesheet" href="/editorial.css?v=1">
+  <link rel="stylesheet" href="/editorial.css?v=2">
 </head>
 <body class="saved-reading">
   <header class="masthead">
     <div class="top">
       <a class="brand" href="/" lang="en">Chen Yinuo</a>
       <nav aria-label="Page navigation">
+        <a href="/en/reading/">Reading Picks</a>
         <a href="#today">Today’s rereads</a>
         <a href="#library">My bookmarks</a>
-        <a class="language-switch" href="/saved/#today" lang="zh-CN" hreflang="zh-CN">中文</a>
+        <a class="language-switch" id="saved-language" href="/saved/" lang="zh-CN" hreflang="zh-CN">中文</a>
       </nav>
     </div>
   </header>
   <main id="top">
     <header class="reading-header">
-      <h1>Saved Reading</h1>
-      <p>Revisit up to three of your saved links each day.</p>
+      <h1>Bookmark Rereader</h1>
+      <p>Revisit up to three links from your own collection. Your bookmarks, notes, and reading progress stay in this browser.</p>
     </header>
     <section id="today" aria-labelledby="today-heading" class="today">
       <div class="section-heading"><h2 id="today-heading">Today’s rereads</h2><time id="date"></time></div>
-      <article id="public-recommendation" class="bookmark-card public-recommendation-card" aria-labelledby="public-recommendation-title">
-        <div class="bookmark-info">
-          <p class="meta">Public recommendation · Paul Graham</p>
-          <h3 id="public-recommendation-title"><a lang="en" href="https://paulgraham.com/greatwork.html">How to Do Great Work</a></h3>
-          <p class="bookmark-note">Instead of waiting to figure out what suits you, start a small project you’re curious about. Making something is often how you find the questions worth pursuing.</p>
-        </div>
-        <img class="recommendation-doodle" src="/images/how-to-do-great-work-doodle.png" width="900" height="515" alt="Two doodle figures push a green pencil to make the first mark on paper." decoding="async">
-      </article>
       <div id="daily" class="cards"></div>
     </section>
     <section id="library" aria-labelledby="library-heading">
@@ -66,6 +62,7 @@
       <ul id="items"></ul>
       <p class="privacy">Bookmarks and reading history stay in this browser.</p>
     </section>
+    <p id="public-recommendation" class="reading-footer"><a href="/en/reading/#public-recommendation">Looking for Paul Graham’s essay? See Reading Picks <span aria-hidden="true">→</span></a></p>
   </main>
   <dialog id="note-dialog" aria-labelledby="note-heading">
     <h2 id="note-heading">Bookmark note</h2>

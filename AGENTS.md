@@ -13,3 +13,9 @@
 - Keep public recommendations visually distinct from personal bookmarks; publishing a recommendation means the original link, attribution and a short original note, not reposting the full article. Do not turn personal bookmarks into public entries. Keep the existing browser-local collection, notes and reading state shared across languages.
 - When changing visible copy or interaction, keep the Chinese and English routes in parity, preserve old URLs and in-page anchors, and keep the language switch pointed at the corresponding page. Before publishing, check desktop and phone widths and verify affected pages on GitHub Pages.
 
+
+## Audience-first information architecture
+
+- The public homepage serves a first-time visitor. Keep three clear main destinations: 文章 / Essays (\`#writing\`), 推荐阅读 / Reading Picks (\`/reading/\`, \`/en/reading/\`), and 关于 / About (\`#about\`). Point newcomers at one useful place to start. Add a top-level category only when there is enough published material and a distinct reader need.
+- The public recommendations are curated links by other people with attribution and a brief reason to read. No bookmark import, personal queue, or browser-local data on this page. Do not call it daily unless there is a real publishing cadence.
+- The bookmark rereader is an optional, separately linked browser-local tool. Keep \`/saved/\` and \`/en/saved/\`, bookmarks and their anchors working. Preserve links to previous public cards when moving them. Keep drafts, private notes, and author workflow out of public navigation.

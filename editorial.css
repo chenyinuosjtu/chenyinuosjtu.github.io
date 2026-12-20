@@ -109,7 +109,7 @@ body.saved-reading > main { padding-block: 0 var(--editorial-section); }
 }
 .saved-reading .public-recommendation-card .bookmark-info { padding: 0; }
 .saved-reading .public-recommendation-card .meta { margin: 0 0 .55rem; }
-.saved-reading .public-recommendation-card h3 {
+.saved-reading .public-recommendation-card :is(h2, h3) {
   font-size: clamp(1.65rem, 3.7vw, 3.15rem);
   line-height: 1.12;
 }
@@ -148,4 +148,17 @@ body.saved-reading > main { padding-block: 0 var(--editorial-section); }
 }
 
 
-.article h1, .saved-reading .public-recommendation-card h3 { text-wrap: balance; }
+.article h1, .saved-reading .public-recommendation-card :is(h2, h3) { text-wrap: balance; }
+
+.reader-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .7rem 1.45rem;
+  margin-top: 1.3rem;
+}
+.reader-links a, .reading-footer a { text-underline-offset: .22em; }
+.reader-links a { font-weight: 600; }
+.public-reading .public-recommendation-card h2 { margin: 0; }
+.public-reading .public-recommendation-card h2 a { color: inherit; }
+.public-reading nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: .23em; }
+.reading-footer { margin: var(--editorial-block) 0 0; font-size: .9rem; }

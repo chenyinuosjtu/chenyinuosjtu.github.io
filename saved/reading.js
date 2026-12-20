@@ -1,3 +1,12 @@
+const savedLanguage = document.getElementById("saved-language");
+savedLanguage?.addEventListener("click", () => {
+  if (["#today", "#daily", "#library", "#import"].includes(location.hash)) {
+    savedLanguage.hash = location.hash;
+  } else {
+    savedLanguage.hash = "";
+  }
+});
+
 const storageKey = "chenyinuo.saved-reading.v1";
 const isEnglish = document.documentElement.lang === "en";
 const tr = (zh, en) => isEnglish ? en : zh;
