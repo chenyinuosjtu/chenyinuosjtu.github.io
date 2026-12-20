@@ -162,3 +162,29 @@ body.saved-reading > main { padding-block: 0 var(--editorial-section); }
 .public-reading .public-recommendation-card h2 a { color: inherit; }
 .public-reading nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: .23em; }
 .reading-footer { margin: var(--editorial-block) 0 0; font-size: .9rem; }
+
+/* Warm editorial accents, with a contrasting mat behind black-line art. */
+.reader-links a:first-child,
+.public-reading .public-recommendation-card .meta { color: var(--accent); }
+.saved-reading .public-recommendation-card .recommendation-doodle {
+  background: var(--art-ground);
+  padding: clamp(.45rem, 1.5vw, 1rem);
+  border-radius: .3rem;
+}
+.saved-reading .empty-illustration {
+  background: var(--art-ground);
+  padding: .4rem;
+  border-radius: .3rem;
+}
+.saved-reading .editorial-cover { background: var(--art-ground); }
+.masthead .top nav .theme-toggle { white-space: nowrap; }
+
+@media (max-width: 560px) {
+  .site-header, .masthead .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .45rem;
+  }
+  .site-header nav, .masthead .top nav { justify-content: flex-start; }
+  .site-name, .masthead .brand { white-space: nowrap; }
+}

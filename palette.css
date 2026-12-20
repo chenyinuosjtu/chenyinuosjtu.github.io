@@ -1,0 +1,51 @@
+/* Shared editorial palette on every page. No page-specific theme values. */
+:root {
+  color-scheme: light;
+  --paper: #f7f5ef;
+  --ink: #25231f;
+  --muted: #615b52;
+  --line: #d6cfc4;
+  --control-line: #8c8173;
+  --surface: #efe9df;
+  --accent: #963f2d;
+  --placeholder: #e9dfd2;
+  --placeholder-ink: #514234;
+  --art-ground: #e8dece;
+  --backdrop: #211c18a6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --paper: #211f1c;
+    --ink: #f2ede3;
+    --muted: #c0b6a8;
+    --line: #49423a;
+    --control-line: #908374;
+    --surface: #2c2824;
+    --accent: #efa68e;
+    --placeholder: #40352c;
+    --placeholder-ink: #ebd6bf;
+    --art-ground: #d6c6b0;
+    --backdrop: #10100dcc;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #211f1c;
+  --ink: #f2ede3;
+  --muted: #c0b6a8;
+  --line: #49423a;
+  --control-line: #908374;
+  --surface: #2c2824;
+  --accent: #efa68e;
+  --placeholder: #40352c;
+  --placeholder-ink: #ebd6bf;
+  --art-ground: #d6c6b0;
+  --backdrop: #10100dcc;
+}
+
+html { background: var(--paper); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.theme-toggle[hidden] { display: none; }

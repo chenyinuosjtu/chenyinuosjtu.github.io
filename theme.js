@@ -1,28 +1,46 @@
 (() => {
   const root = document.documentElement;
-  const isChinese = root.lang === "zh-CN";
-  const button = document.querySelector(".theme-toggle");
-  const storedTheme = localStorage.getItem("theme");
+  const system = matchMedia("(prefers-color-scheme: dark)");
+  const key = "theme";
 
-  if (storedTheme === "light" || storedTheme === "dark") {
-    root.dataset.theme = storedTheme;
+  function applyManual(theme) {
+    if (theme === "light" || theme === "dark") root.dataset.theme = theme;
+    else delete root.dataset.theme;
   }
 
-  const activeTheme = () => root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  // This script runs in the head, before styles paint. Storage may be disabled.
+  try { applyManual(localStorage.getItem(key)); } catch {}
 
-  const updateButton = () => {
+  function setup() {
+    const button = document.querySelector(".theme-toggle");
     if (!button) return;
-    const dark = activeTheme() === "dark";
-    button.textContent = isChinese ? (dark ? "浅色" : "深色") : (dark ? "Light" : "Dark");
-    button.setAttribute("aria-label", (isChinese ? `切换到${dark ? "浅色" : "深色"}模式` : `Switch to ${dark ? "light" : "dark"} mode`));
-  };
+    const chinese = root.lang === "zh-CN";
+    const current = () => root.dataset.theme || (system.matches ? "dark" : "light");
+    const refresh = () => {
+      const dark = current() === "dark";
+      button.textContent = chinese ? (dark ? "浅色" : "深色") : (dark ? "Light" : "Dark");
+      button.setAttribute("aria-label", chinese
+        ? (dark ? "切换到浅色模式" : "切换到深色模式")
+        : (dark ? "Switch to light mode" : "Switch to dark mode"));
+    };
 
-  button?.addEventListener("click", () => {
-    const nextTheme = activeTheme() === "dark" ? "light" : "dark";
-    root.dataset.theme = nextTheme;
-    localStorage.setItem("theme", nextTheme);
-    updateButton();
-  });
+    button.addEventListener("click", () => {
+      const next = current() === "dark" ? "light" : "dark";
+      applyManual(next);
+      try { localStorage.setItem(key, next); } catch {}
+      refresh();
+    });
+    system.addEventListener("change", refresh);
+    addEventListener("storage", (event) => {
+      if (event.key === key || event.key === null) {
+        applyManual(event.newValue);
+        refresh();
+      }
+    });
+    refresh();
+    button.hidden = false;
+  }
 
-  updateButton();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setup, { once: true });
+  else setup();
 })();
